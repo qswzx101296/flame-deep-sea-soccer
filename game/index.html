@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>绿茵对决：烈焰联队 vs 深海竞技</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #0b1526; font-family: system-ui, -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif; }
+  #wrap { position: relative; width: min(100vw, calc(100vh * 1280 / 720)); aspect-ratio: 1280 / 720; margin: 0 auto; top: 50%; transform: translateY(-50%); }
+  #hud { height: 64px; background: linear-gradient(180deg, #16283f, #0f1d30); color: #f1f3f5; display: flex; align-items: center; gap: 14px; padding: 6px 16px; border-bottom: 3px solid #ffd43b; }
+  .team { display: flex; align-items: center; gap: 10px; min-width: 250px; }
+  .team-right { justify-content: flex-end; margin-left: auto; }
+  .badge { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; color: #fff; border: 2px solid rgba(255,255,255,0.75); }
+  .badge-red { background: #e03131; }
+  .badge-blue { background: #1971c2; }
+  .team-name { font-size: 20px; font-weight: 800; letter-spacing: 1px; }
+  .score { font-size: 34px; font-weight: 900; min-width: 34px; text-align: center; }
+  .stamina { width: 120px; }
+  .stamina-label { font-size: 11px; color: #ced4da; margin-bottom: 3px; }
+  .stamina-track { height: 8px; background: rgba(255,255,255,0.18); border-radius: 99px; overflow: hidden; }
+  .stamina-fill { height: 100%; width: 100%; border-radius: 99px; }
+  #red-stamina-fill { background: #ff8787; }
+  #blue-stamina-fill { background: #74c0fc; }
+  #center-hud { text-align: center; min-width: 170px; }
+  #clock { font-size: 30px; font-weight: 900; color: #ffd43b; line-height: 1; font-variant-numeric: tabular-nums; }
+  #phase-label { font-size: 12px; color: #ced4da; margin-top: 3px; letter-spacing: 2px; }
+  #charge-wrap { width: 130px; opacity: 0; transition: opacity 0.15s; }
+  .charge-label { font-size: 11px; color: #ffe08a; margin-bottom: 3px; }
+  .charge-track { height: 9px; background: rgba(255,255,255,0.18); border-radius: 99px; overflow: hidden; }
+  #charge-fill { height: 100%; width: 0; background: linear-gradient(90deg, #ffd43b, #ff6b6b); }
+  #stage { position: relative; }
+  #game { display: block; width: 100%; height: auto; touch-action: none; cursor: crosshair; }
+  .banner { position: absolute; left: 50%; top: 12%; transform: translateX(-50%); font-size: 42px; font-weight: 900; letter-spacing: 3px; padding: 10px 34px; border-radius: 14px; color: #fff; text-shadow: 0 3px 0 rgba(0,0,0,0.35); opacity: 0; transition: opacity 0.2s; pointer-events: none; white-space: nowrap; }
+  .banner-red { background: rgba(224,49,49,0.88); }
+  .banner-blue { background: rgba(25,113,194,0.88); }
+  .banner-neutral { background: rgba(20,40,64,0.88); }
+  #panel { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(620px, 86%); background: rgba(10,22,38,0.93); color: #f1f3f5; border: 2px solid #ffd43b; border-radius: 16px; padding: 22px 28px; text-align: center; box-shadow: 0 18px 50px rgba(0,0,0,0.5); }
+  #panel-title { font-size: 27px; font-weight: 900; margin-bottom: 10px; }
+  #panel-body p { font-size: 16px; line-height: 1.55; margin: 7px 0; color: #e9ecef; }
+  #controls-hint { position: absolute; left: 50%; bottom: 4px; transform: translateX(-50%); font-size: 12px; color: rgba(255,255,255,0.85); background: rgba(0,0,0,0.35); padding: 3px 12px; border-radius: 99px; pointer-events: none; white-space: nowrap; }
+  #status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+</style>
+</head>
+<body>
+<div id="wrap">
+  <div id="hud" aria-label="记分牌">
+    <div class="team">
+      <div class="badge badge-red">烈</div>
+      <div>
+        <div class="team-name">烈焰联队</div>
+        <div class="stamina"><div class="stamina-label">体力</div><div class="stamina-track"><div class="stamina-fill" id="red-stamina-fill"></div></div></div>
+      </div>
+      <div class="score" id="red-score">0</div>
+    </div>
+    <div id="center-hud">
+      <div id="clock">00:00</div>
+      <div id="phase-label">待开球</div>
+    </div>
+    <div id="charge-wrap"><div class="charge-label">射门蓄力</div><div class="charge-track"><div id="charge-fill"></div></div></div>
+    <div class="team team-right">
+      <div class="score" id="blue-score">0</div>
+      <div>
+        <div class="team-name">深海竞技</div>
+        <div class="stamina"><div class="stamina-label">体力</div><div class="stamina-track"><div class="stamina-fill" id="blue-stamina-fill"></div></div></div>
+      </div>
+      <div class="badge badge-blue">海</div>
+    </div>
+  </div>
+  <div id="stage">
+    <canvas id="game" width="1280" height="656" aria-label="绿茵对决足球游戏：烈焰联队对深海竞技"></canvas>
+    <div id="banner" class="banner banner-neutral"></div>
+    <div id="panel"><div id="panel-title"></div><div id="panel-body"></div></div>
+    <div id="controls-hint">移动 WASD · 疾跑 Shift · 传球 X · 射门空格蓄力 · 抢断 C · 切换 Q · 鼠标瞄准</div>
+  </div>
+  <p id="status" role="status" aria-live="polite"></p>
+</div>
+<script type="module" src="./main.js"></script>
+</body>
+</html>
