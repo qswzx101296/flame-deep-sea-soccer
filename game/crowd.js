@@ -2,19 +2,19 @@
 
 import { VIEW } from './pitch.js';
 
-const STAND_TOP = { y: 0, height: 26 };
-const STAND_BOTTOM = { y: VIEW.height - 26, height: 26 };
+const STAND_TOP = { y: 0, height: 44 };
+const STAND_BOTTOM = { y: VIEW.height - 44, height: 44 };
 
 export function createCrowd(random) {
   const dots = [];
   const colors = ['#f1f3f5', '#ffd43b', '#ff8787', '#74c0fc', '#b2f2bb', '#e599f7', '#ffa94d'];
   for (const stand of [STAND_TOP, STAND_BOTTOM]) {
-    for (let row = 0; row < 3; row += 1) {
-      for (let x = 8; x < VIEW.width - 8; x += 11) {
+    for (let row = 0; row < 5; row += 1) {
+      for (let x = 8; x < VIEW.width - 8; x += 13) {
         const teamBias = x < VIEW.width / 2 ? '#ff8787' : '#74c0fc';
         dots.push({
-          x: x + random() * 5,
-          y: stand.y + 5 + row * 8 + random() * 3,
+          x: x + random() * 6,
+          y: stand.y + 7 + row * 8.4 + random() * 3,
           color: random() < 0.34 ? teamBias : colors[Math.floor(random() * colors.length)],
           phase: random() * Math.PI * 2,
         });
@@ -30,7 +30,7 @@ export function exciteCrowd(crowd, amount) {
 
 export function spawnConfetti(crowd, random, team) {
   const colors = team === 0 ? ['#e03131', '#ffd43b', '#ffffff'] : ['#1971c2', '#ffd43b', '#ffffff'];
-  for (let i = 0; i < 130; i += 1) {
+  for (let i = 0; i < 220; i += 1) {
     crowd.confetti.push({
       x: random() * VIEW.width,
       y: -10 - random() * 120,
@@ -59,14 +59,25 @@ export function drawCrowd(ctx, crowd, time) {
   ctx.fillStyle = '#1b263b';
   ctx.fillRect(0, STAND_TOP.y, VIEW.width, STAND_TOP.height);
   ctx.fillRect(0, STAND_BOTTOM.y, VIEW.width, STAND_BOTTOM.height);
-  const jump = crowd.excitement * 4;
+  const jump = crowd.excitement * 6.5;
   for (const dot of crowd.dots) {
     const offset = Math.abs(Math.sin(time * (3 + crowd.excitement * 6) + dot.phase)) * jump;
     ctx.fillStyle = dot.color;
     ctx.beginPath();
-    ctx.arc(dot.x, dot.y - offset, 2.6, 0, Math.PI * 2);
+    ctx.arc(dot.x, dot.y - offset, 3.6, 0, Math.PI * 2);
     ctx.fill();
   }
+  // Supporter banners hanging on the top stand, one per team.
+  ctx.font = '800 15px system-ui, "Microsoft YaHei", sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillStyle = 'rgba(224,49,49,0.92)';
+  ctx.fillRect(VIEW.width * 0.16, 12, 150, 22);
+  ctx.fillStyle = 'rgba(25,113,194,0.92)';
+  ctx.fillRect(VIEW.width * 0.84 - 150, 12, 150, 22);
+  ctx.fillStyle = '#ffffff';
+  ctx.fillText('烈焰联队', VIEW.width * 0.16 + 75, 24);
+  ctx.fillText('深海竞技', VIEW.width * 0.84 - 75, 24);
   for (const piece of crowd.confetti) {
     ctx.save();
     ctx.translate(piece.x, piece.y);

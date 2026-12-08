@@ -2,7 +2,8 @@
 // The canvas is 1280x656; the DOM scoreboard sits above it in index.html.
 
 export const VIEW = { width: 1280, height: 656 };
-export const PITCH = { x: 44, y: 30, width: 1192, height: 596 };
+// Pitch sits between two 44px crowd stands; center stays at y=328.
+export const PITCH = { x: 44, y: 44, width: 1192, height: 568 };
 export const GOAL = { top: 268, bottom: 388, depth: 26, barHeight: 46 };
 export const CENTER = { x: PITCH.x + PITCH.width / 2, y: PITCH.y + PITCH.height / 2 };
 export const TEAM_RED = 0;

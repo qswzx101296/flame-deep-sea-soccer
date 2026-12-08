@@ -4,9 +4,9 @@
 import { CENTER, PITCH, bounceOffPosts } from './pitch.js';
 
 export const BALL_RADIUS = 7;
-const GROUND_FRICTION = 1.15;
+const GROUND_FRICTION = 0.92;
 const AIR_FRICTION = 0.12;
-const GRAVITY = 520;
+const GRAVITY = 505;
 
 export function createBall() {
   return {
@@ -60,8 +60,8 @@ export function passBall(ball, from, receiver, speed) {
   const dy = receiver.y - ball.y;
   const dist = Math.max(24, Math.hypot(dx, dy));
   const travel = dist / speed;
-  const leadX = receiver.x + receiver.vx * travel * 0.85;
-  const leadY = receiver.y + receiver.vy * travel * 0.85;
+  const leadX = receiver.x + receiver.vx * travel * 0.95;
+  const leadY = receiver.y + receiver.vy * travel * 0.95;
   const lx = leadX - ball.x;
   const ly = leadY - ball.y;
   const leadDist = Math.max(24, Math.hypot(lx, ly));
@@ -86,7 +86,7 @@ export function shootBall(ball, from, aimX, aimY, power) {
   const speed = 640 + power * 430;
   ball.vx = (dx / dist) * speed;
   ball.vy = (dy / dist) * speed;
-  ball.vz = 120 + power * 210;
+  ball.vz = 150 + power * 260;
   ball.z = Math.max(ball.z, 2);
   ball.owner = null;
   ball.passReceiver = null;
@@ -172,11 +172,11 @@ export function drawBall(ctx, ball) {
     }
   }
   const lift = ball.z;
-  const scale = 1 + lift * 0.006;
+  const scale = 1 + lift * 0.0075;
   // Shadow stays on the grass and separates as the shot rises.
   ctx.fillStyle = 'rgba(0,0,0,0.35)';
   ctx.beginPath();
-  ctx.ellipse(ball.x + lift * 0.35, ball.y + 5 + lift * 0.22, BALL_RADIUS * scale, BALL_RADIUS * 0.55 * scale, 0, 0, Math.PI * 2);
+  ctx.ellipse(ball.x + lift * 0.45, ball.y + 5 + lift * 0.28, BALL_RADIUS * scale, BALL_RADIUS * 0.55 * scale, 0, 0, Math.PI * 2);
   ctx.fill();
   const drawY = ball.y - lift * 0.55;
   ctx.fillStyle = '#ffffff';

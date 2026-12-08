@@ -196,7 +196,7 @@ function aiShoot(state, player) {
 
 function aiPass(state, player, target) {
   state.stats.passes[player.team] += 1;
-  passBall(state.ball, player, target, 500);
+  passBall(state.ball, player, target, 540);
   playKick(0.4);
 }
 
@@ -503,7 +503,7 @@ export function stageShot(state, name) {
     state.controlled = scorer;
     spawnConfetti(state.crowd, state.rng, TEAM_RED);
     for (const piece of state.crowd.confetti) {
-      piece.y = 40 + state.rng() * 380;
+      piece.y = 30 + state.rng() * 540;
       piece.life = 4;
     }
     state.crowd.excitement = 1;
